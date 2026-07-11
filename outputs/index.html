@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#07131a" />
+  <title>Wanderly - The world, in a better light.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #07131a;
+      --ink-soft: #17313b;
+      --cream: #f6eddf;
+      --paper: #fbf8f2;
+      --coral: #ff705d;
+      --coral-deep: #e85344;
+      --mint: #9fe4c3;
+      --sun: #f8c75c;
+      --violet: #b5a1ed;
+      --line: rgba(7, 19, 26, .14);
+      --sans: 'DM Sans', sans-serif;
+      --serif: 'Playfair Display', Georgia, serif;
+      --mono: 'DM Mono', monospace;
+      --ease: cubic-bezier(.22, .78, .24, 1);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: var(--sans);
+      overflow-x: hidden;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+      opacity: .045;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.62'/%3E%3C/svg%3E");
+    }
+    button, a { color: inherit; font: inherit; }
+    button { border: 0; cursor: pointer; }
+    a { text-decoration: none; }
+    img { display: block; max-width: 100%; }
+
+    .page-shell { position: relative; isolation: isolate; }
+    .hero {
+      position: relative;
+      min-height: min(920px, 100svh);
+      overflow: hidden;
+      color: var(--paper);
+      background: var(--ink);
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(7,19,26,.94) 0%, rgba(7,19,26,.62) 36%, rgba(7,19,26,.18) 74%, rgba(7,19,26,.38) 100%),
+        linear-gradient(180deg, rgba(7,19,26,.65) 0%, transparent 30%, rgba(7,19,26,.38) 100%),
+        url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2200&q=88') center/cover;
+      transform: scale(1.02);
+      animation: heroDrift 18s ease-in-out infinite alternate;
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      width: 45vw;
+      height: 45vw;
+      top: -18vw;
+      right: -8vw;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,112,93,.32), rgba(255,112,93,0) 67%);
+      filter: blur(6px);
+      pointer-events: none;
+    }
+    @keyframes heroDrift { to { transform: scale(1.08) translate3d(-1.5%, 1%, 0); } }
+
+    .topbar, .hero-content, .hero-bottom { position: relative; z-index: 2; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 29px 5.4vw;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      letter-spacing: -.04em;
+      font-size: 1.13rem;
+      font-weight: 700;
+    }
+    .brand-mark {
+      width: 29px;
+      height: 29px;
+      display: grid;
+      place-items: center;
+      border-radius: 50% 50% 50% 3px;
+      background: var(--coral);
+      color: var(--ink);
+      font-size: .9rem;
+      transform: rotate(-45deg);
+    }
+    .brand-mark span { transform: rotate(45deg); }
+    .nav {
+      display: flex;
+      gap: 31px;
+      align-items: center;
+      margin-left: 50px;
+      color: rgba(246,237,223,.72);
+      font-family: var(--mono);
+      font-size: .66rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .nav a { position: relative; transition: color .3s ease; }
+    .nav a::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      bottom: -8px;
+      left: 0;
+      height: 1px;
+      background: var(--coral);
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform .3s var(--ease);
+    }
+    .nav a:hover { color: var(--paper); }
+    .nav a:hover::after { transform: scaleX(1); transform-origin: left; }
+    .top-actions { display: flex; align-items: center; gap: 20px; }
+    .language { color: rgba(246,237,223,.72); font-family: var(--mono); font-size: .65rem; }
+    .menu-trigger { display: none; padding: 6px; background: transparent; color: var(--paper); }
+    .menu-trigger span { display: block; width: 24px; height: 1px; margin: 5px 0; background: currentColor; }
+    .outline-button, .solid-button {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      min-height: 48px;
+      padding: 0 21px;
+      overflow: hidden;
+      border-radius: 99px;
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      transition: transform .35s var(--ease), color .35s ease, background .35s ease;
+    }
+    .outline-button::before, .solid-button::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      transform: translateY(101%);
+      transition: transform .4s var(--ease);
+    }
+    .outline-button span, .solid-button span { position: relative; z-index: 1; }
+    .outline-button:hover, .solid-button:hover { transform: translateY(-3px); }
+    .outline-button:hover::before, .solid-button:hover::before { transform: translateY(0); }
+    .outline-button { border: 1px solid rgba(246,237,223,.33); color: var(--paper); background: rgba(246,237,223,.06); }
+    .outline-button::before { background: var(--paper); }
+    .outline-button:hover { color: var(--ink); }
+    .solid-button { color: var(--ink); background: var(--coral); }
+    .solid-button::before { background: var(--sun); }
+
+    .hero-content {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(280px, .88fr);
+      align-items: center;
+      gap: 5vw;
+      max-width: 1440px;
+      min-height: 650px;
+      margin: 0 auto;
+      padding: 50px 10.5vw 105px 5.4vw;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 25px;
+      color: var(--mint);
+      font-family: var(--mono);
+      font-size: .64rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before { content: ''; width: 30px; height: 1px; background: currentColor; }
+    h1, h2, h3, p { margin: 0; }
+    .hero h1 {
+      max-width: 780px;
+      font-size: clamp(3.8rem, 8.1vw, 8.65rem);
+      font-weight: 500;
+      line-height: .91;
+      letter-spacing: -.088em;
+    }
+    .hero h1 em { color: var(--coral); font-family: var(--serif); font-weight: 500; letter-spacing: -.09em; }
+    .hero-lede {
+      max-width: 390px;
+      margin: 34px 0 32px 8px;
+      color: rgba(246,237,223,.71);
+      font-size: .96rem;
+      line-height: 1.7;
+    }
+    .hero-actions { display: flex; align-items: center; gap: 19px; margin-left: 8px; }
+    .play-link { display: inline-flex; align-items: center; gap: 10px; color: rgba(246,237,223,.76); font-size: .78rem; }
+    .play-link i { display: grid; place-items: center; width: 29px; height: 29px; border: 1px solid rgba(246,237,223,.35); border-radius: 50%; font-style: normal; font-size: .55rem; transition: background .25s ease, color .25s ease; }
+    .play-link:hover i { color: var(--ink); background: var(--paper); }
+    .hero-art { position: relative; width: min(100%, 440px); justify-self: end; margin-top: 30px; }
+    .art-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: .79;
+      overflow: hidden;
+      border: 1px solid rgba(246,237,223,.34);
+      border-radius: 220px 220px 20px 20px;
+      box-shadow: 0 30px 80px rgba(0,0,0,.28);
+      transform: rotate(4.5deg);
+      transition: transform .6s var(--ease);
+    }
+    .hero-art:hover .art-frame { transform: rotate(1deg) translateY(-8px); }
+    .art-frame::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 30%, rgba(7,19,26,.43)); }
+    .art-frame img { width: 100%; height: 100%; object-fit: cover; filter: saturate(1.18) contrast(1.06); }
+    .art-caption { position: absolute; z-index: 1; right: 24px; bottom: 24px; left: 24px; display: flex; justify-content: space-between; align-items: end; }
+    .art-caption strong { display: block; font-family: var(--serif); font-size: 1.55rem; font-weight: 500; }
+    .art-caption small { display: block; margin-top: 3px; color: rgba(246,237,223,.67); font-family: var(--mono); font-size: .58rem; letter-spacing: .08em; text-transform: uppercase; }
+    .art-sticker { position: absolute; z-index: 2; top: -13px; left: -49px; display: grid; place-items: center; width: 89px; height: 89px; border-radius: 50%; color: var(--ink); background: var(--sun); font-family: var(--mono); font-size: .55rem; line-height: 1.35; letter-spacing: .08em; text-align: center; text-transform: uppercase; transform: rotate(-12deg); }
+    .art-sticker::before { content: '\2723'; display: block; margin-bottom: 3px; font-size: 1rem; }
+    .art-index { position: absolute; z-index: 2; right: -35px; top: 52%; display: flex; align-items: center; gap: 11px; color: var(--paper); font-family: var(--mono); font-size: .6rem; transform: rotate(90deg); }
+    .art-index::before { content: ''; width: 33px; height: 1px; background: var(--coral); }
+    .hero-bottom { display: flex; align-items: center; justify-content: space-between; max-width: 1440px; margin: 0 auto; padding: 0 5.4vw 30px; color: rgba(246,237,223,.6); font-family: var(--mono); font-size: .6rem; letter-spacing: .07em; text-transform: uppercase; }
+    .scroll-note { display: inline-flex; align-items: center; gap: 11px; }
+    .scroll-line { position: relative; width: 47px; height: 1px; overflow: hidden; background: rgba(246,237,223,.24); }
+    .scroll-line::after { content: ''; position: absolute; top: 0; left: 0; width: 17px; height: 100%; background: var(--coral); animation: lineTravel 2.3s ease-in-out infinite; }
+    @keyframes lineTravel { 0% { transform: translateX(-100%); } 50%, 100% { transform: translateX(290%); } }
+    .hero-date { display: inline-flex; align-items: center; gap: 10px; }
+    .hero-date b { color: var(--mint); font-weight: 400; }
+
+    .ticker { display: flex; overflow: hidden; color: var(--ink); background: var(--coral); }
+    .ticker-track { display: flex; flex: 0 0 auto; align-items: center; gap: 31px; padding: 17px 0; white-space: nowrap; animation: ticker 34s linear infinite; }
+    .ticker-track span { font-family: var(--mono); font-size: .64rem; letter-spacing: .15em; text-transform: uppercase; }
+    .ticker-track i { width: 7px; height: 7px; border: 1px solid currentColor; border-radius: 50%; font-style: normal; }
+    @keyframes ticker { to { transform: translateX(-50%); } }
+
+    .section { padding: 140px 5.4vw; }
+    .section-inner { max-width: 1440px; margin: 0 auto; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 40px; margin-bottom: 54px; }
+    .section-heading .eyebrow { color: var(--coral-deep); margin: 0 0 14px; }
+    .section-title { max-width: 700px; font-size: clamp(2.8rem, 5vw, 5.35rem); font-weight: 600; line-height: .98; letter-spacing: -.075em; }
+    .section-title em { font-family: var(--serif); font-weight: 500; }
+    .section-intro { max-width: 290px; color: rgba(7,19,26,.62); font-size: .88rem; line-height: 1.7; }
+
+    .escape-section { background: var(--paper); }
+    .filter-row { display: flex; gap: 9px; margin-bottom: 28px; }
+    .filter { padding: 9px 15px; border: 1px solid var(--line); border-radius: 99px; color: rgba(7,19,26,.61); background: transparent; font-family: var(--mono); font-size: .6rem; letter-spacing: .08em; text-transform: uppercase; transition: background .25s ease, color .25s ease, border .25s ease; }
+    .filter:hover, .filter.active { border-color: var(--ink); color: var(--paper); background: var(--ink); }
+    .escape-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 18px; }
+    .escape-card { position: relative; min-height: 530px; overflow: hidden; color: var(--paper); background: var(--ink); transform: translateZ(0); }
+    .escape-card:nth-child(1) { grid-column: span 5; }
+    .escape-card:nth-child(2) { grid-column: span 4; margin-top: 72px; }
+    .escape-card:nth-child(3) { grid-column: span 3; min-height: 440px; }
+    .escape-card:nth-child(4) { grid-column: 2 / span 4; min-height: 430px; margin-top: -66px; }
+    .escape-card:nth-child(5) { grid-column: 6 / span 3; min-height: 430px; margin-top: 8px; }
+    .escape-card:nth-child(6) { grid-column: 9 / span 4; min-height: 430px; margin-top: -53px; }
+    .escape-card.is-hidden { display: none; }
+    .escape-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7,19,26,.03) 30%, rgba(7,19,26,.8)); transition: background .4s ease; }
+    .escape-card:hover::after { background: linear-gradient(180deg, rgba(7,19,26,.03) 15%, rgba(7,19,26,.9)); }
+    .escape-card img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--ease); }
+    .escape-card:hover img { transform: scale(1.08); }
+    .escape-meta, .escape-info { position: absolute; z-index: 1; right: 21px; left: 21px; }
+    .escape-meta { top: 20px; display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: .58rem; letter-spacing: .06em; text-transform: uppercase; }
+    .escape-meta span:last-child { padding: 7px 9px; border: 1px solid rgba(246,237,223,.35); border-radius: 99px; background: rgba(7,19,26,.19); backdrop-filter: blur(8px); }
+    .escape-info { bottom: 21px; }
+    .escape-info h3 { font-size: clamp(1.35rem, 2.4vw, 2.1rem); font-weight: 500; letter-spacing: -.055em; }
+    .escape-info p { max-width: 270px; margin-top: 7px; color: rgba(246,237,223,.69); font-size: .75rem; line-height: 1.5; }
+    .escape-arrow { position: absolute; z-index: 2; right: 20px; bottom: 20px; display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid rgba(246,237,223,.36); border-radius: 50%; font-size: .95rem; transition: color .3s ease, background .3s ease, transform .3s ease; }
+    .escape-card:hover .escape-arrow { color: var(--ink); background: var(--paper); transform: rotate(45deg); }
+    .escape-footer { display: flex; justify-content: end; margin-top: 29px; }
+    .text-link { display: inline-flex; align-items: center; gap: 11px; padding-bottom: 8px; border-bottom: 1px solid rgba(7,19,26,.3); font-family: var(--mono); font-size: .63rem; letter-spacing: .1em; text-transform: uppercase; transition: gap .3s var(--ease), border-color .3s ease; }
+    .text-link:hover { gap: 18px; border-color: var(--coral); }
+
+    .manifesto { position: relative; overflow: hidden; color: var(--paper); background: var(--ink); }
+    .manifesto::before { content: ''; position: absolute; inset: 0; opacity: .55; background: linear-gradient(100deg, rgba(7,19,26,.92), rgba(7,19,26,.38)), url('https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1800&q=82') center/cover; filter: saturate(.8); }
+    .manifesto .section-inner { position: relative; }
+    .manifesto-grid { display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 12vw; min-height: 560px; }
+    .manifesto .eyebrow { color: var(--sun); }
+    .manifesto h2 { max-width: 650px; font-size: clamp(3.2rem, 6.6vw, 7rem); font-weight: 500; line-height: .93; letter-spacing: -.08em; }
+    .manifesto h2 em { color: var(--mint); font-family: var(--serif); }
+    .manifesto-copy { max-width: 345px; margin-top: 35px; color: rgba(246,237,223,.68); font-size: .9rem; line-height: 1.75; }
+    .orbit { position: relative; justify-self: center; width: min(31vw, 360px); aspect-ratio: 1; }
+    .orbit::before, .orbit::after { content: ''; position: absolute; inset: 6%; border: 1px solid rgba(246,237,223,.23); border-radius: 50%; transform: rotate(24deg) scaleY(.35); }
+    .orbit::after { inset: -2%; transform: rotate(-29deg) scaleY(.28); border-color: rgba(159,228,195,.31); }
+    .orbit-core { position: absolute; inset: 26%; display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: var(--coral); box-shadow: 0 0 0 14px rgba(255,112,93,.1), 0 0 0 40px rgba(255,112,93,.05); }
+    .orbit-core img { width: 100%; height: 100%; object-fit: cover; opacity: .75; mix-blend-mode: multiply; }
+    .orbit-core span { position: absolute; color: var(--paper); font-family: var(--serif); font-size: 2.3rem; font-style: italic; }
+    .orbit-dot { position: absolute; top: 7%; right: 4%; width: 14px; height: 14px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 0 9px rgba(248,199,92,.13); animation: dotOrbit 5s linear infinite; transform-origin: -140px 150px; }
+    .orbit-dot.two { top: auto; right: auto; bottom: 15%; left: 3%; width: 8px; height: 8px; background: var(--mint); animation-duration: 7.5s; animation-direction: reverse; transform-origin: 170px -100px; }
+    @keyframes dotOrbit { to { transform: rotate(360deg); } }
+    .orbit-caption { position: absolute; right: -47px; bottom: 7%; color: rgba(246,237,223,.63); font-family: var(--mono); font-size: .58rem; letter-spacing: .1em; text-transform: uppercase; transform: rotate(-90deg); }
+
+    .journey-section { background: var(--cream); }
+    .journey-top { display: flex; justify-content: space-between; gap: 40px; align-items: end; margin-bottom: 48px; }
+    .journey-top .section-title { max-width: 650px; }
+    .journey-top p { max-width: 265px; color: rgba(7,19,26,.6); font-size: .85rem; line-height: 1.7; }
+    .journey-rail { display: flex; gap: 22px; overflow-x: auto; padding: 8px 0 26px; cursor: grab; scrollbar-width: none; user-select: none; }
+    .journey-rail::-webkit-scrollbar { display: none; }
+    .journey-rail.is-dragging { cursor: grabbing; }
+    .journey-item { position: relative; flex: 0 0 300px; padding-top: 30px; border-top: 1px solid rgba(7,19,26,.24); }
+    .journey-item::before { content: ''; position: absolute; top: -4px; left: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--coral); box-shadow: 0 0 0 5px rgba(255,112,93,.16); }
+    .journey-number { display: block; margin-bottom: 44px; color: rgba(7,19,26,.42); font-family: var(--mono); font-size: .64rem; }
+    .journey-photo { width: 100%; height: 205px; overflow: hidden; }
+    .journey-photo img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.86); transition: transform .7s var(--ease); }
+    .journey-item:hover .journey-photo img { transform: scale(1.06); }
+    .journey-item h3 { margin-top: 18px; font-size: 1.25rem; font-weight: 600; letter-spacing: -.045em; }
+    .journey-item p { margin-top: 5px; color: rgba(7,19,26,.57); font-size: .76rem; line-height: 1.55; }
+    .journey-item:last-child { flex-basis: 225px; }
+    .rail-hint { display: flex; align-items: center; gap: 12px; margin-top: 7px; color: rgba(7,19,26,.48); font-family: var(--mono); font-size: .59rem; letter-spacing: .08em; text-transform: uppercase; }
+    .rail-hint i { width: 42px; height: 1px; background: var(--ink); }
+
+    .planner { padding: 115px 5.4vw 120px; color: var(--paper); background: var(--coral); }
+    .planner-inner { display: grid; grid-template-columns: 1.2fr .8fr; align-items: end; gap: 8vw; max-width: 1440px; margin: 0 auto; }
+    .planner h2 { max-width: 700px; font-size: clamp(3.1rem, 6.5vw, 7rem); font-weight: 500; line-height: .91; letter-spacing: -.083em; }
+    .planner h2 em { color: var(--ink); font-family: var(--serif); }
+    .planner-copy { max-width: 320px; margin-top: 27px; color: rgba(7,19,26,.69); font-size: .88rem; line-height: 1.7; }
+    .planner-action { justify-self: end; }
+    .planner .solid-button { min-height: 62px; padding: 0 28px; background: var(--ink); color: var(--paper); }
+    .planner .solid-button::before { background: var(--mint); }
+    .planner-note { margin-top: 15px; color: rgba(7,19,26,.56); font-family: var(--mono); font-size: .57rem; text-align: center; text-transform: uppercase; letter-spacing: .07em; }
+
+    footer { padding: 34px 5.4vw; color: var(--paper); background: var(--ink); }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; max-width: 1440px; margin: 0 auto; }
+    .footer-brand { color: var(--paper); }
+    .footer-links { display: flex; gap: 24px; color: rgba(246,237,223,.58); font-family: var(--mono); font-size: .59rem; letter-spacing: .08em; text-transform: uppercase; }
+    .footer-links a:hover { color: var(--coral); }
+    .copyright { color: rgba(246,237,223,.38); font-family: var(--mono); font-size: .58rem; }
+
+    .planner-modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px; background: rgba(7,19,26,.72); opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility .35s ease; backdrop-filter: blur(12px); }
+    .planner-modal.open { opacity: 1; visibility: visible; }
+    .modal-card { position: relative; width: min(100%, 640px); padding: 42px; background: var(--cream); transform: translateY(22px) scale(.98); transition: transform .45s var(--ease); }
+    .planner-modal.open .modal-card { transform: translateY(0) scale(1); }
+    .modal-close { position: absolute; top: 19px; right: 19px; display: grid; place-items: center; width: 33px; height: 33px; border: 1px solid var(--line); border-radius: 50%; background: transparent; font-size: 1.15rem; line-height: 1; }
+    .modal-close:hover { background: var(--ink); color: var(--paper); }
+    .modal-card .eyebrow { color: var(--coral-deep); margin-bottom: 17px; }
+    .modal-card h2 { max-width: 450px; font-size: clamp(2.3rem, 5vw, 4rem); font-weight: 500; line-height: .95; letter-spacing: -.07em; }
+    .modal-card h2 em { font-family: var(--serif); }
+    .modal-form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 31px; }
+    .form-field { display: flex; flex-direction: column; gap: 8px; }
+    .form-field.full { grid-column: 1 / -1; }
+    .form-field label { color: rgba(7,19,26,.52); font-family: var(--mono); font-size: .58rem; letter-spacing: .09em; text-transform: uppercase; }
+    .form-field input, .form-field select { width: 100%; min-height: 48px; padding: 0 13px; border: 1px solid var(--line); border-radius: 0; outline: 0; color: var(--ink); background: rgba(255,255,255,.26); font-size: .83rem; }
+    .form-field input:focus, .form-field select:focus { border-color: var(--coral); box-shadow: 0 0 0 3px rgba(255,112,93,.14); }
+    .modal-submit { grid-column: 1 / -1; justify-self: start; margin-top: 8px; }
+
+    .reveal { opacity: 0; transform: translateY(32px); transition: opacity .8s ease, transform .8s var(--ease); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .delay-1 { transition-delay: .1s; }
+    .delay-2 { transition-delay: .18s; }
+    .delay-3 { transition-delay: .26s; }
+
+    @media (max-width: 900px) {
+      .topbar { padding-right: 6vw; padding-left: 6vw; }
+      .nav { gap: 18px; margin-left: 20px; }
+      .top-actions .outline-button { display: none; }
+      .hero-content { grid-template-columns: 1fr .7fr; padding-right: 7vw; padding-left: 6vw; }
+      .hero h1 { font-size: clamp(4rem, 9.5vw, 7rem); }
+      .hero-art { width: min(100%, 300px); }
+      .section { padding: 105px 6vw; }
+      .escape-card:nth-child(1) { grid-column: span 7; }
+      .escape-card:nth-child(2) { grid-column: span 5; }
+      .escape-card:nth-child(3) { grid-column: span 5; min-height: 430px; }
+      .escape-card:nth-child(4) { grid-column: 6 / span 7; margin-top: -65px; }
+      .escape-card:nth-child(5) { grid-column: span 5; }
+      .escape-card:nth-child(6) { grid-column: 6 / span 7; }
+      .planner { padding-right: 6vw; padding-left: 6vw; }
+    }
+    @media (max-width: 620px) {
+      .hero { min-height: 820px; }
+      .topbar { padding-top: 22px; }
+      .nav { position: absolute; top: 68px; right: 6vw; left: 6vw; display: none; flex-direction: column; align-items: flex-start; gap: 16px; padding: 19px; border: 1px solid rgba(246,237,223,.2); background: rgba(7,19,26,.85); backdrop-filter: blur(14px); }
+      .nav.open { display: flex; }
+      .menu-trigger { display: block; }
+      .hero-content { display: block; min-height: 690px; padding-top: 75px; }
+      .hero h1 { max-width: 370px; font-size: clamp(3.7rem, 17vw, 6.2rem); }
+      .hero-lede { margin-top: 25px; margin-left: 0; font-size: .86rem; }
+      .hero-actions { margin-left: 0; }
+      .hero-art { width: min(60vw, 230px); margin: 60px 0 0 auto; }
+      .art-sticker { left: -32px; width: 72px; height: 72px; font-size: .45rem; }
+      .art-index { right: -58px; }
+      .hero-bottom { padding-right: 6vw; padding-left: 6vw; }
+      .hero-date { display: none; }
+      .ticker-track { padding: 14px 0; }
+      .section { padding-top: 84px; padding-bottom: 84px; }
+      .section-heading, .journey-top { display: block; margin-bottom: 34px; }
+      .section-intro, .journey-top p { margin-top: 19px; }
+      .filter-row { overflow-x: auto; padding-bottom: 4px; }
+      .filter { flex: 0 0 auto; }
+      .escape-grid { display: block; }
+      .escape-card, .escape-card:nth-child(n) { min-height: 430px; margin: 0 0 15px; }
+      .escape-card:nth-child(2), .escape-card:nth-child(5) { min-height: 360px; }
+      .manifesto-grid { display: block; min-height: auto; }
+      .manifesto h2 { font-size: clamp(3.4rem, 15vw, 5.5rem); }
+      .orbit { width: min(70vw, 310px); margin: 75px auto 20px; }
+      .orbit-caption { right: -33px; }
+      .journey-rail { margin-right: -6vw; }
+      .journey-item { flex-basis: 275px; }
+      .planner { padding-top: 84px; padding-bottom: 88px; }
+      .planner-inner { display: block; }
+      .planner-action { margin-top: 36px; }
+      .planner .solid-button { width: 100%; }
+      .footer-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 23px; }
+      .footer-links { display: grid; gap: 12px; }
+      .copyright { grid-column: 1 / -1; }
+      .modal-card { padding: 34px 23px 25px; }
+      .modal-form { display: block; }
+      .form-field { margin-bottom: 13px; }
+      .modal-submit { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="hero" id="top">
+      <div class="topbar">
+        <a class="brand" href="#top" aria-label="Wanderly home"><span class="brand-mark"><span>✦</span></span> wanderly</a>
+        <nav class="nav" id="site-nav" aria-label="Main navigation">
+          <a href="#escapes">Escapes</a>
+          <a href="#manifesto">Our why</a>
+          <a href="#journey">Journal</a>
+        </nav>
+        <div class="top-actions">
+          <span class="language">EN / 中</span>
+          <button class="outline-button open-planner" type="button"><span>Plan a route <b>↗</b></span></button>
+          <button class="menu-trigger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav"><span></span><span></span></button>
+        </div>
+      </div>
+
+      <div class="hero-content">
+        <div class="hero-copy reveal visible">
+          <div class="eyebrow">Curated journeys / 2024 - 25</div>
+          <h1>Go where<br>the <em>light</em><br>feels different.</h1>
+          <p class="hero-lede">Small-batch escapes for the endlessly curious. We find the beautiful detours, so you can get wonderfully lost.</p>
+          <div class="hero-actions">
+            <a class="solid-button magnetic" href="#escapes"><span>Find your elsewhere <b>↗</b></span></a>
+            <a class="play-link" href="#manifesto"><i>▶</i> <span>Why Wanderly</span></a>
+          </div>
+        </div>
+        <div class="hero-art reveal visible delay-2">
+          <div class="art-sticker">New<br>perspectives</div>
+          <div class="art-frame">
+            <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1000&q=88" alt="A sunlit coastal road beside a blue sea" />
+            <div class="art-caption"><div><strong>Amalfi, Italy</strong><small>Cliffside / slow days</small></div><span>01</span></div>
+          </div>
+          <div class="art-index">45deg 14' N / 07deg 46' E</div>
+        </div>
+      </div>
+
+      <div class="hero-bottom">
+        <div class="scroll-note"><span class="scroll-line"></span> Scroll to wander</div>
+        <div class="hero-date"><b>Jun 24 - Jul 24</b><span>Field notes no. 08</span></div>
+      </div>
+    </header>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span>Somewhere, not anywhere</span><i></i><span>Book less. Feel more.</span><i></i><span>Take the scenic route</span><i></i><span>Leave room for wonder</span><i></i>
+        <span>Somewhere, not anywhere</span><i></i><span>Book less. Feel more.</span><i></i><span>Take the scenic route</span><i></i><span>Leave room for wonder</span><i></i>
+      </div>
+    </div>
+
+    <main>
+      <section class="section escape-section" id="escapes">
+        <div class="section-inner">
+          <div class="section-heading reveal">
+            <div><div class="eyebrow">The edit / 精选目的地</div><h2 class="section-title">Not just places.<br><em>New points of view.</em></h2></div>
+            <p class="section-intro">A considered collection of stays, shores, streets and silence. Pick a feeling, not a postcode.</p>
+          </div>
+          <div class="filter-row reveal delay-1" role="group" aria-label="Filter destinations">
+            <button class="filter active" data-filter="all" type="button">All places</button>
+            <button class="filter" data-filter="coast" type="button">Salt & sun</button>
+            <button class="filter" data-filter="wild" type="button">Wild at heart</button>
+            <button class="filter" data-filter="city" type="button">City glow</button>
+          </div>
+          <div class="escape-grid">
+            <article class="escape-card reveal" data-kind="coast"><img src="https://images.unsplash.com/photo-1530789253388-582c481c54b0?auto=format&fit=crop&w=1000&q=85" alt="Turquoise water around a rocky coastline" loading="lazy"><div class="escape-meta"><span>01 / mediterranean</span><span>7 days</span></div><div class="escape-info"><h3>Soft edges / Mallorca</h3><p>Saltwater mornings and long lunches under bougainvillea.</p></div><span class="escape-arrow">↗</span></article>
+            <article class="escape-card reveal delay-1" data-kind="wild"><img src="https://images.unsplash.com/photo-1464278533981-50106e6176b1?auto=format&fit=crop&w=900&q=85" alt="A hiker overlooking a green mountain valley" loading="lazy"><div class="escape-meta"><span>02 / scottish highlands</span><span>5 days</span></div><div class="escape-info"><h3>Into the blue hour</h3><p>Wind-cut hills, warm fires, no urgent notifications.</p></div><span class="escape-arrow">↗</span></article>
+            <article class="escape-card reveal delay-2" data-kind="city"><img src="https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=800&q=85" alt="Colorful buildings in a mountain town" loading="lazy"><div class="escape-meta"><span>03 / dolomites</span><span>4 days</span></div><div class="escape-info"><h3>Postcard, alive</h3><p>Alpine air with an excellent aperitivo.</p></div><span class="escape-arrow">↗</span></article>
+            <article class="escape-card reveal" data-kind="wild"><img src="https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=1000&q=85" alt="Golden desert dunes under a blue sky" loading="lazy"><div class="escape-meta"><span>04 / morocco</span><span>8 days</span></div><div class="escape-info"><h3>Desert, but make it slow</h3><p>Rose-gold dunes and tea served like a ritual.</p></div><span class="escape-arrow">↗</span></article>
+            <article class="escape-card reveal delay-1" data-kind="coast"><img src="https://images.unsplash.com/photo-1473116763249-2faaef81ccda?auto=format&fit=crop&w=900&q=85" alt="A small boat on a bright blue lake" loading="lazy"><div class="escape-meta"><span>05 / aeolian islands</span><span>6 days</span></div><div class="escape-info"><h3>Blue on blue</h3><p>Volcanic islands, tiny boats, a softer sense of time.</p></div><span class="escape-arrow">↗</span></article>
+            <article class="escape-card reveal delay-2" data-kind="city"><img src="https://images.unsplash.com/photo-1523731407965-2430cd12f5e4?auto=format&fit=crop&w=1000&q=85" alt="A colorful European street at golden hour" loading="lazy"><div class="escape-meta"><span>06 / lisbon</span><span>3 days</span></div><div class="escape-info"><h3>Golden hour, daily</h3><p>Tiles, tram bells and the city at its most cinematic.</p></div><span class="escape-arrow">↗</span></article>
+          </div>
+          <div class="escape-footer reveal"><a class="text-link" href="#journey">See all field notes <span>↗</span></a></div>
+        </div>
+      </section>
+
+      <section class="section manifesto" id="manifesto">
+        <div class="section-inner manifesto-grid">
+          <div class="reveal"><div class="eyebrow">The Wanderly way / 我们相信</div><h2>Travel should leave a <em>trace</em>, not a footprint.</h2><p class="manifesto-copy">We partner with people who know a place by heart: the baker who starts before sunrise, the guide who knows which path blooms first. More local. Less list.</p></div>
+          <div class="orbit reveal delay-2"><div class="orbit-core"><img src="https://images.unsplash.com/photo-1528164344705-47542687000d?auto=format&fit=crop&w=700&q=80" alt="A quiet tropical island seen from above"><span>go lightly</span></div><i class="orbit-dot"></i><i class="orbit-dot two"></i><span class="orbit-caption">The art of going somewhere</span></div>
+        </div>
+      </section>
+
+      <section class="section journey-section" id="journey">
+        <div class="section-inner">
+          <div class="journey-top reveal"><div><div class="eyebrow" style="color: var(--coral-deep);">Journal / 旅行手记</div><h2 class="section-title">A route worth<br><em>remembering.</em></h2></div><p>Five moments from a week that moved at the speed of the sun.</p></div>
+          <div class="journey-rail reveal delay-1" tabindex="0" aria-label="A horizontal travel itinerary. Drag to scroll.">
+            <article class="journey-item"><span class="journey-number">01 / ARRIVE</span><div class="journey-photo"><img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=750&q=82" alt="Coastal landscape at dawn" loading="lazy"></div><h3>Land before lunch</h3><p>Check in, drop bags, find the water.</p></article>
+            <article class="journey-item"><span class="journey-number">02 / TASTE</span><div class="journey-photo"><img src="https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=750&q=82" alt="A beautifully set table at a restaurant" loading="lazy"></div><h3>A table for the story</h3><p>One dish, three generations, zero rush.</p></article>
+            <article class="journey-item"><span class="journey-number">03 / WANDER</span><div class="journey-photo"><img src="https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=750&q=82" alt="Palm trees in a tropical destination" loading="lazy"></div><h3>Take the long way</h3><p>Turn left at the view. Keep going.</p></article>
+            <article class="journey-item"><span class="journey-number">04 / PAUSE</span><div class="journey-photo"><img src="https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=750&q=82" alt="A peaceful lake surrounded by mountains" loading="lazy"></div><h3>Make room for quiet</h3><p>The best plans are sometimes no plan.</p></article>
+            <article class="journey-item"><span class="journey-number">05 / RETURN</span><div class="journey-photo"><img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=750&q=82" alt="A calm tropical beach at sunset" loading="lazy"></div><h3>Bring back the light</h3><p>Keep one day of your trip for home.</p></article>
+          </div>
+          <div class="rail-hint reveal delay-2"><i></i> Drag to explore the route</div>
+        </div>
+      </section>
+
+      <section class="planner" id="plan">
+        <div class="planner-inner">
+          <div class="reveal"><div class="eyebrow" style="color: var(--ink);">Your next chapter / 下一站</div><h2>Let's find your<br><em>somewhere.</em></h2><p class="planner-copy">Tell us what you're craving. We'll send back a route with room for the unexpected.</p></div>
+          <div class="planner-action reveal delay-1"><button class="solid-button open-planner magnetic" type="button"><span>Start a conversation <b>↗</b></span></button><p class="planner-note">No algorithms. Just good instincts.</p></div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="footer-inner"><a class="brand footer-brand" href="#top"><span class="brand-mark"><span>✦</span></span> wanderly</a><div class="footer-links"><a href="#escapes">Destinations</a><a href="#manifesto">Our story</a><a href="mailto:hello@wanderly.example">Say hello</a></div><span class="copyright">(c) 2024 / wander further</span></div>
+    </footer>
+  </div>
+
+  <div class="planner-modal" id="planner-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card"><button class="modal-close" type="button" aria-label="Close planner">x</button><div class="eyebrow">The first step is a feeling</div><h2 id="modal-title">Where do you want to feel <em>more alive?</em></h2><form class="modal-form"><div class="form-field full"><label for="feeling">I'm craving</label><select id="feeling"><option>Salt air and slow mornings</option><option>Big landscapes and no signal</option><option>City lights and long dinners</option><option>A little bit of everything</option></select></div><div class="form-field"><label for="month">When</label><input id="month" type="text" placeholder="e.g. October" /></div><div class="form-field"><label for="people">Travel party</label><select id="people"><option>Just me</option><option>Two of us</option><option>Friends & family</option></select></div><button class="solid-button modal-submit" type="submit"><span>Send the feeling <b>↗</b></span></button></form></div>
+  </div>
+
+  <script>
+    const body = document.body;
+    const nav = document.querySelector('#site-nav');
+    const menuTrigger = document.querySelector('.menu-trigger');
+    const modal = document.querySelector('#planner-modal');
+    const openPlannerButtons = document.querySelectorAll('.open-planner');
+    const closeModal = document.querySelector('.modal-close');
+    const modalForm = document.querySelector('.modal-form');
+
+    menuTrigger?.addEventListener('click', () => {
+      const isOpen = nav.classList.toggle('open');
+      menuTrigger.setAttribute('aria-expanded', String(isOpen));
+    });
+    nav?.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+      nav.classList.remove('open');
+      menuTrigger?.setAttribute('aria-expanded', 'false');
+    }));
+
+    const setModal = (open) => {
+      modal.classList.toggle('open', open);
+      body.style.overflow = open ? 'hidden' : '';
+      if (open) setTimeout(() => document.querySelector('#feeling')?.focus(), 250);
+    };
+    openPlannerButtons.forEach(button => button.addEventListener('click', () => setModal(true)));
+    closeModal?.addEventListener('click', () => setModal(false));
+    modal?.addEventListener('click', event => { if (event.target === modal) setModal(false); });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') setModal(false); });
+    modalForm?.addEventListener('submit', event => {
+      event.preventDefault();
+      const submit = modalForm.querySelector('button');
+      submit.innerHTML = "<span>We'll be in touch -</span>";
+      submit.style.background = 'var(--mint)';
+      setTimeout(() => setModal(false), 1350);
+    });
+
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); } });
+    }, { threshold: .13 });
+    document.querySelectorAll('.reveal:not(.visible)').forEach(el => revealObserver.observe(el));
+
+    const filters = document.querySelectorAll('.filter');
+    const cards = document.querySelectorAll('.escape-card');
+    filters.forEach(filter => filter.addEventListener('click', () => {
+      filters.forEach(item => item.classList.remove('active'));
+      filter.classList.add('active');
+      const selected = filter.dataset.filter;
+      cards.forEach(card => {
+        const shouldShow = selected === 'all' || card.dataset.kind === selected;
+        card.classList.toggle('is-hidden', !shouldShow);
+      });
+    }));
+
+    const rail = document.querySelector('.journey-rail');
+    let isDown = false;
+    let startX = 0;
+    let startScroll = 0;
+    rail?.addEventListener('pointerdown', event => {
+      isDown = true; startX = event.clientX; startScroll = rail.scrollLeft; rail.classList.add('is-dragging'); rail.setPointerCapture(event.pointerId);
+    });
+    rail?.addEventListener('pointermove', event => { if (!isDown) return; rail.scrollLeft = startScroll - (event.clientX - startX) * 1.25; });
+    ['pointerup', 'pointercancel'].forEach(type => rail?.addEventListener(type, () => { isDown = false; rail.classList.remove('is-dragging'); }));
+
+    document.querySelectorAll('.magnetic').forEach(button => button.addEventListener('pointermove', event => {
+      const rect = button.getBoundingClientRect();
+      const x = (event.clientX - rect.left - rect.width / 2) * .11;
+      const y = (event.clientY - rect.top - rect.height / 2) * .11;
+      button.style.transform = `translate(${x}px, ${y}px)`;
+    }));
+    document.querySelectorAll('.magnetic').forEach(button => button.addEventListener('pointerleave', () => { button.style.transform = ''; }));
+
+    window.addEventListener('pointermove', event => {
+      body.style.setProperty('--pointer-x', `${event.clientX}px`);
+      body.style.setProperty('--pointer-y', `${event.clientY}px`);
+    }, { passive: true });
+  </script>
+</body>
+</html>
